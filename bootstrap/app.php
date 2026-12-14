@@ -14,6 +14,10 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
+        // Hosts such as Railway end HTTPS at their proxy; trust its X-Forwarded-* headers
+        // so generated URLs (assets, redirects) use https.
+        $middleware->trustProxies(at: '*');
+
         $middleware->alias([
             'active' => EnsureAccountIsActive::class,
             'role' => RoleMiddleware::class,
